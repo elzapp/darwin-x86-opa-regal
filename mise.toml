@@ -1,6 +1,6 @@
 [tools]
 "aqua:stunnel/static-curl" = "8.24.0"
-go = "1.27.4"
+go = "1.27.5"
 gh = "2.108.0"
 
 [tasks."build:Darwin_x86_64"]
