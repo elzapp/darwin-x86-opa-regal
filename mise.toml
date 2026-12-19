@@ -1,0 +1,13 @@
+[tools]
+go = "1.27"
+gh = "2.108.0"
+
+[tasks."build:Darwin_x86_64"]
+dir = "{{ config_root }}/regal/"
+env.GOARCH = "amd64"
+env.GOOS = "darwin"
+run = "go build -o {{ config_root }}/regal_Darwin_x86_64 ."
+
+[tasks.release]
+dir = "{{ config_root }}"
+run = 'gh release create "$RELEASE_TAG" regal_Darwin_x86_64 --verify-tag --generate-notes'

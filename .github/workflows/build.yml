@@ -1,0 +1,35 @@
+name: Build regal for x86 macos
+
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v6
+
+      - name: Check out Regal
+        uses: actions/checkout@v6
+        with:
+          repository: open-policy-agent/regal
+          ref: ${{ github.ref_name }}
+          path: regal
+
+      - name: Set up tools
+        uses: jdx/mise-action@v5
+
+      - name: Build Regal for macOS x86_64
+        run: mise run build:Darwin_x86_64
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: mise run release
