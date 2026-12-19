@@ -2,6 +2,8 @@ name: Build regal for x86 macos
 
 on:
   push:
+    branches:
+      - main
     tags:
       - '*'
 
@@ -15,20 +17,28 @@ jobs:
       - name: Check out this repository
         uses: actions/checkout@v6
 
-      - name: Check out Regal
-        uses: actions/checkout@v6
-        with:
-          repository: open-policy-agent/regal
-          ref: ${{ github.ref_name }}
-          path: regal
-
       - name: Set up tools
         uses: jdx/mise-action@v5
+
+      - name: Fetch Regal source
+        shell: bash
+        run: |
+          version=$(cat upstream_version.txt)
+          if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid Regal version in upstream_version.txt: $version" >&2
+            exit 1
+          fi
+          curl --fail --location --retry 3 \
+            "https://github.com/open-policy-agent/regal/archive/refs/tags/${version}.tar.gz" \
+            --output "$RUNNER_TEMP/regal-source.tar.gz"
+          mkdir -p regal
+          tar -xzf "$RUNNER_TEMP/regal-source.tar.gz" --strip-components=1 -C regal
 
       - name: Build Regal for macOS x86_64
         run: mise run build:Darwin_x86_64
 
       - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}

@@ -1,10 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "enabledManagers": ["mise"],
+  "enabledManagers": ["mise", "custom.regex"],
   "mise": {
     "managerFilePatterns": ["/^mise\\.toml$/"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^upstream_version\\.txt$/"],
+      "matchStrings": ["^(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\s*$"],
+      "depNameTemplate": "open-policy-agent/regal",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
   "dependencyDashboard": false,
   "lockFileMaintenance": {
     "enabled": true
